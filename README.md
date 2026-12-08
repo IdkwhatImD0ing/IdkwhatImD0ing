@@ -57,14 +57,14 @@
 <p><picture><source media="(max-width: 600px)" srcset="assets/banners/now-phone.svg"><source media="(prefers-color-scheme: light)" srcset="assets/banners/now-light.svg"><img src="assets/banners/now.svg" width="100%" align="top" alt="Stop 10 of 11 on the map, 洞府 (Cave Abode): Now"></picture></p>
 
 <!-- NOW:START -->
-<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Nov 22 · Adjusted the notch above the abode's waterfall.<br>
+<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Nov 22 · Adjusted the waterfall display for better aesthetics.<br>
 <b><a href="https://github.com/IdkwhatImD0ing/nutritiontracker">nutritiontracker</a></b> · Nov 16 · Updated README to match the Deploy button steps.<br>
-<b><a href="https://github.com/IdkwhatImD0ing/hackathonstarterkit">hackathonstarterkit</a></b> · Nov 6 · Replaced homepage MCP prompt with agent install dropdown.</p>
+<b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · No recent commits available for this repository.</p>
 <!-- NOW:END -->
 
 <p><sub>An LLM writes these from my public commits, twice a week. <a href=".github/workflows/profile-summary.yaml">How it works</a></sub></p>
 <!-- BUILD_PLATE:START -->
-<!-- steward run 68, from c257966 -->
+<!-- steward run 69, from 72a1caa -->
 <!-- BUILD_PLATE:END -->
 
 <p>&nbsp;</p>
