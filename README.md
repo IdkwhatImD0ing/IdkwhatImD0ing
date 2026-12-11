@@ -57,14 +57,14 @@
 <p><picture><source media="(max-width: 600px)" srcset="assets/banners/now-phone.svg"><source media="(prefers-color-scheme: light)" srcset="assets/banners/now-light.svg"><img src="assets/banners/now.svg" width="100%" align="top" alt="Stop 10 of 11 on the map, 洞府 (Cave Abode): Now"></picture></p>
 
 <!-- NOW:START -->
-<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Nov 22 · Adjusted the waterfall display for better aesthetics.<br>
-<b><a href="https://github.com/IdkwhatImD0ing/nutritiontracker">nutritiontracker</a></b> · Nov 16 · Updated README to match the Deploy button steps.<br>
-<b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · No recent commits available for this repository.</p>
+<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Nov 22 · Adjusted the waterfall display for better visual flow.<br>
+<b><a href="https://github.com/IdkwhatImD0ing/nutritiontracker">nutritiontracker</a></b> · Nov 16 · Updated README to reflect real test steps for deployment.<br>
+<b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · No recent commits recorded for this repository.</p>
 <!-- NOW:END -->
 
 <p><sub>An LLM writes these from my public commits, twice a week. <a href=".github/workflows/profile-summary.yaml">How it works</a></sub></p>
 <!-- BUILD_PLATE:START -->
-<!-- steward run 69, from 72a1caa -->
+<!-- steward run 70, from c13f336 -->
 <!-- BUILD_PLATE:END -->
 
 <p>&nbsp;</p>
