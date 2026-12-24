@@ -57,14 +57,14 @@
 <p><picture><source media="(max-width: 600px)" srcset="assets/banners/now-phone.svg"><source media="(prefers-color-scheme: light)" srcset="assets/banners/now-light.svg"><img src="assets/banners/now.svg" width="100%" align="top" alt="Stop 10 of 11 on the map, 洞府 (Cave Abode): Now"></picture></p>
 
 <!-- NOW:START -->
-<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Dec 18 · Rebuilt the sect flight with baked lighting and carved...<br>
-<b><a href="https://github.com/IdkwhatImD0ing/wardrobe">wardrobe</a></b> · Dec 21 · Updated the wardrobe catalog with new outfit photos.<br>
-<b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · Improved the dashboard layout for better user experience.</p>
+<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Dec 22 · Fixed image loading issues to improve site performance.<br>
+<b><a href="https://github.com/IdkwhatImD0ing/wardrobe">wardrobe</a></b> · Dec 21 · Updated clothing catalog with new outfit options.<br>
+<b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · Pushed new commits.</p>
 <!-- NOW:END -->
 
 <p><sub>An LLM writes these from my public commits, twice a week. <a href=".github/workflows/profile-summary.yaml">How it works</a></sub></p>
 <!-- BUILD_PLATE:START -->
-<!-- steward run 73, from 4119adc -->
+<!-- steward run 74, from d6deb19 -->
 <!-- BUILD_PLATE:END -->
 
 <p>&nbsp;</p>
