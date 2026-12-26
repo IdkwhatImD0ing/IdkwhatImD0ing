@@ -57,7 +57,7 @@
 <p><picture><source media="(max-width: 600px)" srcset="assets/banners/now-phone.svg"><source media="(prefers-color-scheme: light)" srcset="assets/banners/now-light.svg"><img src="assets/banners/now.svg" width="100%" align="top" alt="Stop 10 of 11 on the map, 洞府 (Cave Abode): Now"></picture></p>
 
 <!-- NOW:START -->
-<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Dec 22 · Fixed image loading issues to improve site performance.<br>
+<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Dec 24 · Fixed image loading issues to improve site performance.<br>
 <b><a href="https://github.com/IdkwhatImD0ing/wardrobe">wardrobe</a></b> · Dec 21 · Updated clothing catalog with new outfit options.<br>
 <b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · Pushed new commits.</p>
 <!-- NOW:END -->
