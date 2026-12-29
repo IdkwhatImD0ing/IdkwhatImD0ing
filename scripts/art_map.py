@@ -1,14 +1,14 @@
 """The map screen: the top of the profile is the map you get by pressing M on art3m1s.me.
 
-Pure drawing (stdlib): scripts/generate_map.py cuts the site's painted map and
-its opening poster into strips (Pillow, local only) and calls render_all()
-here to draw the tiles. Nothing here touches the network.
+Pure drawing (stdlib): scripts/generate_map.py cuts the site's painted map
+into strips (Pillow, local only) and calls render_all() here to draw the tiles. Nothing here touches the network.
 
 One panel, cut into 13 tiles that the README stacks with <br>, each inside its
 own link (GitHub has no image maps, so one link per picture):
 
-  head     the poster band: 日月神教 SUN MOON DIVINE SECT, the carved seal and
-           "Bill Zhang", his line, and the gold ENTER ART3M1S.ME key
+  head     日月神教 SUN MOON DIVINE SECT, the carved seal and "Bill Zhang", his
+           line, and the gold ENTER ART3M1S.ME key, beside the sect's gate at
+           dawn (a cut of the site's scene, art_scene.py)
   11 rows  one per stop, top (11, the summit) to bottom (01, the gate). Each
            row is a strip of the painting in its scroll mount, the stop's
            medallion on the dotted route, and its legend entry: number, place
@@ -19,8 +19,10 @@ Rows are cut halfway between stops, so each stop's medallion and legend sit in
 their own tile. Every tile carries its painting strip inside it (an SVG shown
 by <img> cannot load other files), with a few pixels of bleed so no seam shows.
 
-Files (assets/map/): <tile>.svg (dark), <tile>-light.svg, <tile>-phone.svg
-(phones get the dark drawing in both themes, so it carries its own ground).
+There is no panel: like the readers on art3m1s.me, the words stand on the page
+itself. Files (assets/map/): <tile>.svg (dark), <tile>-light.svg,
+<tile>-phone.svg (phones get the dark drawing in both themes, so only that one
+carries its own ground).
 The gate row also has -still twins: its red ink ring draws itself once
 (ink.doc motion="once"); the README serves the still under
 prefers-reduced-motion.
@@ -33,6 +35,7 @@ import json
 import math
 from pathlib import Path
 
+import art_scene
 import ink
 
 DATA = Path("scripts/data/map")
@@ -70,12 +73,11 @@ BLEED = 3            # painting drawn past each tile's edge, in CSS px: no seam 
 KINDS = {
     #       panel width, header, painting x and width, the u range shown, pixels per CSS px,
     #       medallion radius, ink ring radius, how far the rods stick out, foot, gaps
-    "desk": dict(W=ink.W, head=200, px=46, pw=304, u0=0.19, u1=0.81, R=2, r_med=14.0, ring_r=30.0,
-                 rod_out=12, foot=54, gap_top=34, gap_bottom=37, lx=390),
-    "phone": dict(W=ink.WP, head=330, px=20, pw=150, u0=0.33, u1=0.70, R=3, r_med=11.5, ring_r=24.0,
+    "desk": dict(W=ink.W, head=214, px=24, pw=304, u0=0.19, u1=0.81, R=2, r_med=14.0, ring_r=30.0,
+                 rod_out=12, foot=46, gap_top=34, gap_bottom=37, lx=368),
+    "phone": dict(W=ink.WP, head=346, px=20, pw=150, u0=0.33, u1=0.70, R=3, r_med=11.5, ring_r=24.0,
                   rod_out=8, foot=46, gap_top=30, gap_bottom=33, lx=202),
 }
-HEAD_PHONE_PICTURE = 156     # the poster band's height on the phone header
 
 
 # --- geometry ----------------------------------------------------------------------------
@@ -215,7 +217,7 @@ def _f(v: float) -> str:
     return ink.fmt(round(v, 2))
 
 
-def defs_common(mode: str) -> str:
+def defs_common() -> str:
     """Gradients every tile may use: the medallion faces, the rods, the rod caps."""
     def radial(uid: str, stops: tuple[str, str, str], mid: str) -> str:
         return (f'<radialGradient id="{uid}" cx="50%" cy="32%" r="70%"><stop offset="0" stop-color="{stops[0]}"/>'
@@ -227,12 +229,8 @@ def defs_common(mode: str) -> str:
                 f'<stop offset=".55" stop-color="{stops[1]}"/><stop offset="1" stop-color="{stops[2]}"/>'
                 "</linearGradient>")
 
-    out = (radial("face", C["face"], ".62") + radial("faceHere", C["face_here"], ".55")
-           + vertical("rod", C["rod"]) + vertical("cap", C["cap"]))
-    if mode == "light":
-        grain_defs, _ = ink.paper_grain(1, 1, "grain")
-        out += grain_defs
-    return out
+    return (radial("face", C["face"], ".62") + radial("faceHere", C["face_here"], ".55")
+            + vertical("rod", C["rod"]) + vertical("cap", C["cap"]))
 
 
 def medallion(cx: float, cy: float, r: float, stop: str, here: bool) -> str:
@@ -296,21 +294,12 @@ Piece = tuple
 
 
 def pieces(kind: str, mode: str, geo: dict, strips: dict, moving: bool) -> list[Piece]:
-    W, H = geo["W"], geo["H"]
     out: list[Piece] = []
-    out += header(kind, mode, geo, strips)
+    out += header(kind, mode, geo)
     out += scroll(kind, geo, strips)
     for stop in STOPS:
         out += row(kind, mode, geo, stop, moving)
     out += foot(kind, geo)
-    # on top of everything: a gold hairline round the whole panel, and cloud corners top left
-    # and bottom right (the site's dialogue panels)
-    out.append((0, H, f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="3" class="au-s" '
-                      'stroke-opacity=".38" stroke-width="1"/>'))
-    corner = 30 if kind == "desk" else 24
-    out.append((0, corner + 6, ink.corner(4, 4, corner, large=True, width=1.4)))
-    out.append((H - corner - 6, H, ink.corner(W - 4, H - 4, corner, flip_x=True, flip_y=True, large=True,
-                                              width=1.4)))
     return out
 
 
@@ -318,35 +307,16 @@ def _jpeg(name: str, strips: dict) -> str:
     return "data:image/jpeg;base64," + strips[name]
 
 
-def header(kind: str, mode: str, geo: dict, strips: dict) -> list[tuple[float, float, str]]:
+def header(kind: str, mode: str, geo: dict) -> list[tuple[float, float, str]]:
     W, head = geo["W"], geo["head"]
-    pal = ink.palette(mode)
-    ground = pal["ground"]
     desk = kind == "desk"
-    pic_h = head if desk else HEAD_PHONE_PICTURE
-    src = f"head-{kind}" + ("-light" if mode == "light" else "")
-    out = [f'<image href="{_jpeg(src, strips)}" x="0" y="0" width="{W}" height="{pic_h}" '
-           'preserveAspectRatio="none"/>']
-    # the ink (or paper) fade: from the left behind the words, and at the foot into the panel
+    pic_w = art_scene.size(f"gate-{kind}")[0]
+    out = [art_scene.picture(f"gate-{kind}", W - pic_w, 0)]
     if desk:
-        out.append(f'<defs><linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0">'
-                   f'<stop offset="0" stop-color="{ground}" stop-opacity=".95"/>'
-                   f'<stop offset=".3" stop-color="{ground}" stop-opacity=".86"/>'
-                   f'<stop offset=".56" stop-color="{ground}" stop-opacity=".4"/>'
-                   f'<stop offset=".76" stop-color="{ground}" stop-opacity=".08"/>'
-                   f'<stop offset="1" stop-color="{ground}" stop-opacity=".22"/></linearGradient></defs>'
-                   f'<rect width="{W}" height="{pic_h}" fill="url(#fadeL)"/>')
-    out.append(f'<defs><linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1">'
-               f'<stop offset="0" stop-color="{ground}" stop-opacity="0"/>'
-               f'<stop offset="{".6" if desk else ".45"}" stop-color="{ground}" stop-opacity="0"/>'
-               f'<stop offset="1" stop-color="{ground}" stop-opacity="1"/></linearGradient></defs>'
-               f'<rect width="{W}" height="{pic_h + 1}" fill="url(#fadeB)"/>')
-
-    if desk:
-        x, eyebrow_y, base, line_y = 36, 50, 120, 160
+        x, eyebrow_y, base, line_y = 0, 54, 126, 168
         name_size, line_size, brush_size, caps_size = 64, 24, 16, 12
     else:
-        x, eyebrow_y, base, line_y = 20, 180, 232, 260
+        x, eyebrow_y, base, line_y = 20, 196, 248, 276
         name_size, line_size, brush_size, caps_size = 46, 16, 15, 11
     cap_h = 0.72 * name_size   # Instrument Serif's capital height
     zh_w = ink.measure(ink.SECT_ZH, brush_size, "brush")
@@ -364,10 +334,10 @@ def header(kind: str, mode: str, geo: dict, strips: dict) -> list[tuple[float, f
     label_w = ink.measure(KEY_LABEL, key_size, "medium", tracking)
     if desk:
         kw, kh = round(label_w + 48), 46
-        kx, ky = W - 36 - kw, line_y - 34
+        kx, ky = W - kw, line_y - 8     # on the page, under the gate
     else:
         kw, kh = W - 2 * x, 46
-        kx, ky = x, 276
+        kx, ky = x, 292
     out.append(ink.rect(kx, ky, kw, kh, "au", 2))
     out.append(ink.text(kx + (kw - label_w) / 2, ky + kh / 2 + 5, KEY_LABEL, key_size, "medium", "bg",
                         tracking=tracking))
@@ -441,12 +411,12 @@ def row(kind: str, mode: str, geo: dict, stop: tuple, moving: bool) -> list[tupl
     quiet = ' opacity=".8"' if rank == 2 else ""
     num = f"{n:02d}"
     if desk:
-        zx, tx = lx + 24, lx + 128
+        zx, tx = lx + 24, lx + 138
         title_size = 30 if rank == 1 else 24
-        base = cy + (18 if rank == 1 else 16)
+        base = cy + (19 if rank == 1 else 16)
         legend = [ink.text(lx, cy + 4.5, num, 12, "body", "au", extra=' opacity=".75"'),
                   ink.text(zx, cy + 8.5, zh, 24, "brush", "tx", extra=quiet),
-                  ink.text(tx, cy - 8, en.upper(), 12, "medium", "au", tracking=0.16, extra=' opacity=".9"'),
+                  ink.text(tx, cy - (11 if rank == 1 else 8), en.upper(), 12, "medium", "au", tracking=0.16, extra=' opacity=".9"'),
                   ink.text(tx, base, section, title_size, "display", "au" if rank == 0 else "tx", extra=quiet)]
         fx = tx + ink.measure(section, title_size, "display") + 12
         if sid == "arena":
@@ -477,8 +447,8 @@ def keycap(x: float, y: float, label: str, h: float = 22) -> tuple[str, float]:
 def foot(kind: str, geo: dict) -> list[tuple[float, float, str]]:
     W, y0 = geo["W"], geo["rows_bottom"]
     desk = kind == "desk"
-    x = 36 if desk else 20
-    out = [ink.brush_rule(28 if desk else 16, y0 - 2, W - (56 if desk else 32), 4, "au", extra=' opacity=".3"')]
+    x = 0 if desk else 20
+    out = [ink.brush_rule(0 if desk else 16, y0 - 2, W if desk else W - 32, 4, "au", extra=' opacity=".3"')]
     ky = y0 + (16 if desk else 12)
     cap, w = keycap(x, ky, "Click" if desk else "Tap")
     out.append(cap)
@@ -487,8 +457,8 @@ def foot(kind: str, geo: dict) -> list[tuple[float, float, str]]:
         tail = "for this map"
         tail_w = ink.measure(tail, 14, "body")
         cap_m, mw = keycap(0, 0, "M")
-        mx = W - 36 - tail_w - 8 - mw
-        out.append(ink.text(W - 36, ky + 15.5, tail, 14, "body", "mu", anchor="end"))
+        mx = W - tail_w - 8 - mw
+        out.append(ink.text(W, ky + 15.5, tail, 14, "body", "mu", anchor="end"))
         out.append(keycap(mx, ky, "M")[0])
         out.append(ink.text(mx - 8, ky + 15.5, "On art3m1s.me, press", 14, "body", "mu", anchor="end"))
     return [(y0 - 4, geo["H"], "".join(out))]
@@ -500,8 +470,8 @@ def foot(kind: str, geo: dict) -> list[tuple[float, float, str]]:
 def alt(name: str) -> str:
     """The words a screen reader gets for each tile: the same facts as the picture."""
     if name == "head":
-        return (f"{ink.NAME} {NAME_LINE}. The gold key says Enter art3m1s.me, my site. Behind the name are the "
-                f"gate of {ink.SECT_ZH} (the {ink.SECT_EN}) and the moon, from the site.")
+        return (f"{ink.NAME} {NAME_LINE}. The gold key says Enter art3m1s.me, my site. Beside the name is "
+                f"the gate of {ink.SECT_ZH} (the {ink.SECT_EN}) at dawn, from the site.")
     if name == "foot":
         # the desk drawing says "Click", the phone drawing "Tap"
         return "Click or tap a place on the map to jump to it. On art3m1s.me, press M for this map."
@@ -515,16 +485,15 @@ def alt(name: str) -> str:
 def tile_svg(kind: str, mode: str, name: str, geo: dict, strips: dict, moving: bool = False) -> str:
     y0, y1 = tile_band(geo, name)
     W = geo["W"]
-    body = [f'<rect x="0" y="{y0 - 1}" width="{W}" height="{y1 - y0 + 2}" class="bg"/>']
-    if mode == "light":
-        body.append(f'<rect x="0" y="{y0 - 1}" width="{W}" height="{y1 - y0 + 2}" filter="url(#grain)" '
-                    'opacity=".07"/>')
+    body = []
+    if kind == "phone":
+        body.append(art_scene.ground(W, y1 - y0 + 2, y0 - 1))
     for piece in pieces(kind, mode, geo, strips, moving):
         top, bottom, markup = piece[:3]
         owner = piece[3] if len(piece) > 3 else None
         if owner == name or (owner is None and bottom > y0 and top < y1):
             body.append(markup)
-    defs = defs_common(mode)
+    defs = defs_common()
     extra_css = ""
     motion = ""
     if moving and name == RING_STOP:

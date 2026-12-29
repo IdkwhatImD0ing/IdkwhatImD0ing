@@ -1,11 +1,12 @@
 """Draw the record plate: 36 / 59 over the sword row, and one line of mine.
 
 The plate is stop 04 of the map, 论剑台 (the Sword-Discussion Arena), where the
-map's Hackathons row lands. It reads like a game's record screen: the place's
-name in the brush hand with its English name and stop number (as on the title
-cards), the record set big (the 36 in gold, the one number on this screen),
-one thing I said in an interview, and under it the rack: one sword per
-hackathon entered, the 36 that won gilded, the rest dark iron.
+map's Hackathons row lands. The words stand on the page beside the arena's
+great sword, a cut of my site's scene (art_scene.py): the place's name in the
+brush hand with its English name and stop number (as on the title cards), the
+record set big (the 36 in gold, the one number on this screen), one thing I
+said in an interview, and under them the rack: one sword per hackathon
+entered, the 36 that won gilded, the rest dark iron.
 
 Gold means won (and, in the tag, the place's name, as on the map). It is a
 still picture (stills only, see CLAUDE.md); in the dark the gold swords carry
@@ -27,6 +28,7 @@ from pathlib import Path
 
 import art_journal
 import art_map
+import art_scene
 import ink
 
 OUT = Path("assets/arena")
@@ -86,7 +88,8 @@ def label() -> str:
     return (f"Stop {n:02d} of {len(art_map.STOPS)} on the map, {zh} ({en}): Hackathons. "
             f"{ink.WON} hackathons won out of {ink.ENTERED} entered ({pct}%). "
             f"One sword for each hackathon, gold for a win. "
-            f"“{QUOTE}” {QUOTE_FROM_SPOKEN}.")
+            f"“{QUOTE}” {QUOTE_FROM_SPOKEN}. "
+            f"Beside the words is the great sword chained at the arena on my site.")
 
 
 def tag(n: int, en: str, short: bool = False) -> str:
@@ -121,41 +124,40 @@ def numbers(x: float, base: float, big: float, small: float, label_size: float) 
     return "".join(out), right
 
 
-def quote(x1: float, y: float, width: float, size: float, lh: float, attr_size: float,
+def quote(x0: float, y: float, width: float, size: float, lh: float, attr_size: float,
           attr_gap: float) -> tuple[str, float]:
-    """My line, right-aligned, drawn whole or not at all. Returns (svg, last baseline)."""
+    """My line, drawn whole or not at all. Returns (svg, last baseline)."""
     text = f"“{QUOTE}”"
     lines = ink.balanced(text, width, size, "display", 3)
     if "".join(lines).replace(" ", "") != text.replace(" ", ""):
         raise ValueError("the record's quote does not fit whole")
     out = []
     for i, line in enumerate(lines):
-        out.append(ink.text(x1, y + i * lh, line, size, "display", "tx", anchor="end"))
+        out.append(ink.text(x0, y + i * lh, line, size, "display", "tx"))
     y += (len(lines) - 1) * lh + attr_gap
-    out.append(art_journal.caps(x1, y, QUOTE_FROM, "mu", attr_size, 0.14, anchor="end"))
+    out.append(art_journal.caps(x0, y, QUOTE_FROM, "mu", attr_size, 0.14))
     return "".join(out), y
 
 
-DESK = dict(W=ink.W, H=172, x0=40, eyebrow=35, base=101, big=64, small=30, quote=24, quote_lh=28,
-            quote_top=57, rack_top=117, sword_h=40, sword_w=8)
-PHONE = dict(W=ink.WP, x0=26, eyebrow=40, base=98, big=46, small=26, quote=20, quote_lh=25,
-             sword_h=40, row_gap=12, sword_w=7)
+DESK = dict(W=ink.W, H=266, eyebrow=56, base=118, big=64, small=30, quote=24, quote_lh=28,
+            quote_top=153, quote_w=400, rack_top=218, sword_h=40, sword_w=8)
+PHONE = dict(W=ink.WP, x0=20, big=46, small=26, quote=20, quote_lh=25, sword_h=40, row_gap=12, sword_w=7)
 
 
 def record_svg(mode: str) -> str:
     k = DESK
-    w, h, x0 = k["W"], k["H"], k["x0"]
-    x1 = w - x0
-    body = [eyebrow(x0, k["eyebrow"], 24, 12, w / 2 + 40 - x0)]
-    nums, right = numbers(x0, k["base"], k["big"], k["small"], 12)
-    body.append(nums)
-    q, last = quote(x1, k["quote_top"], x1 - right - 120, k["quote"], k["quote_lh"], 12, 20)
+    w, h = k["W"], k["H"]
+    pic_w, pic_h = art_scene.size("arena-desk")
+    # the place line may run a little under the picture's left side, which has not begun to show there
+    body = [art_scene.picture("arena-desk", w - pic_w, k["rack_top"] - pic_h),
+            eyebrow(0, k["eyebrow"], 24, 12, w - pic_w + 32),
+            numbers(0, k["base"], k["big"], k["small"], 12)[0]]
+    q, last = quote(0, k["quote_top"], k["quote_w"], k["quote"], k["quote_lh"], 12, 20)
     body.append(q)
     if last > k["rack_top"] - 8:
         raise ValueError("the record's quote runs into the swords")
-    body.append(rack(x0, k["rack_top"], x1 - x0, ink.ENTERED, k["sword_h"], 0, mode == "dark", k["sword_w"]))
-    defs, page = art_journal.sheet(w, h, mode, corners=True)
-    return ink.doc(w, h, page + "".join(body), label(), mode, defs=defs)
+    body.append(rack(4, k["rack_top"], w - 8, ink.ENTERED, k["sword_h"], 0, mode == "dark", k["sword_w"]))
+    return ink.doc(w, h, "".join(body), label(), mode)
 
 
 def record_phone_svg() -> str:
@@ -163,18 +165,18 @@ def record_phone_svg() -> str:
     k = PHONE
     w, x0 = k["W"], k["x0"]
     x1 = w - x0
-    body = [eyebrow(x0, k["eyebrow"], 22, 11, x1 - x0)]
-    nums, _ = numbers(x0, k["base"], k["big"], k["small"], 11)
-    body.append(nums)
-    q, last = quote(x1, k["base"] + 44, x1 - x0, k["quote"], k["quote_lh"], 11, 22)
+    pic_h = art_scene.size("arena-phone")[1]
+    base = pic_h + 62
+    body = [art_scene.picture("arena-phone", 0, 0), eyebrow(x0, pic_h + 4, 22, 11, x1 - x0),
+            numbers(x0, base, k["big"], k["small"], 11)[0]]
+    q, last = quote(x0, base + 40, x1 - x0, k["quote"], k["quote_lh"], 11, 22)
     body.append(q)
     per_row = -(-ink.ENTERED // 2)
     y_rack = last + 24
     body.append(rack(x0, y_rack, x1 - x0, per_row, k["sword_h"], k["row_gap"], True, k["sword_w"]))
     h = int(y_rack + 2 * k["sword_h"] + k["row_gap"] + 6 + 22)
     h += h % 2
-    defs, page = art_journal.sheet(w, h, "dark", corners=True)
-    return ink.doc(w, h, page + "".join(body), label(), "dark", defs=defs)
+    return ink.doc(w, h, art_scene.ground(w, h) + "".join(body), label(), "dark")
 
 
 def check_readme_alt(readme: Path = Path("README.md")) -> None:

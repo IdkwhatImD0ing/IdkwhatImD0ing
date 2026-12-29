@@ -7,7 +7,7 @@ Source of truth is var/log/hackathons.log (Bill appends one line per event):
 The newest four entries (by date) are drawn by scripts/art_journal.py into
 assets/journal/: the one with a "spread" record in ships.json (else the newest
 win) gets the big spread (<slug>-spread.svg, -spread-light.svg,
--spread-phone.svg), the others a page each (<slug>.svg, <slug>-light.svg), in
+-spread-phone.svg), the others a page each (<slug>.svg, -light.svg, -phone.svg), in
 log order, newest first. The HACKLOG marker block in README.md becomes the
 spread, then the three pages side by side, each linked to its repo.
 
@@ -16,8 +16,7 @@ var/lib/ships.json (hand-maintained, never written here) maps NAME -> {
   "quote": {"text": one of Bill's real commit subjects, "sha": its full hash,
             "when": its author time with the offset Bill's clock had},
   "spread": {"rows": [[label, value], ...], "words": one sentence from our own
-             write-up, "words_from", "rows_from", "photo": a photos key in
-             scripts/data/journal/prints.json}}
+             write-up, "words_from", "rows_from"}}
 
 The quote check: every quote shown must be a real commit by IdkwhatImD0ing.
 Before anything is drawn, each quote's commit is fetched from the GitHub API
@@ -212,7 +211,7 @@ def parse_spread(raw: object, name: str) -> dict:
         if not (isinstance(row, list) and len(row) == 2):
             raise ValueError(f"{name}: each spread row is [label, value]")
         rows.append([clean(row[0], 16), clean(row[1], 48)])
-    return {"rows": rows[:5], "words": clean(raw.get("words"), 240), "photo": clean(raw.get("photo"), 32)}
+    return {"rows": rows[:5], "words": clean(raw.get("words"), 240)}
 
 
 def attach_records(ships: list[Ship], records: dict[str, dict]) -> None:
@@ -353,14 +352,15 @@ def star_of(ships: list[Ship]) -> Ship:
     return next((s for s in ships if s.tag == "WIN"), ships[0])
 
 
-def picture(base: str, alt: str, width: str, phone: bool) -> str:
-    """phone=True: the spread's own phone file. phone=False (a page): phones get
-    the dark page in both themes, like every other drawing on the profile."""
+def picture(base: str, alt: str, width: str = "") -> str:
+    """Phones get their own dark file in both themes: it carries its own ground,
+    and the desktop files have none. With no width each file shows at its own
+    size (a page: 276 px on the desktop, the whole column on a phone)."""
     esc = lambda s: html.escape(s, quote=True)  # noqa: E731
-    phone_file = f"{base}-phone.svg" if phone else f"{base}.svg"
-    sources = f'<source media="(max-width: 600px)" srcset="{esc(phone_file)}">'
+    sources = f'<source media="(max-width: 600px)" srcset="{esc(base)}-phone.svg">'
     sources += f'<source media="(prefers-color-scheme: light)" srcset="{esc(base)}-light.svg">'
-    return (f"<picture>{sources}<img src=\"{esc(base)}.svg\" width=\"{width}\" align=\"top\" "
+    size = f' width="{width}"' if width else ""
+    return (f"<picture>{sources}<img src=\"{esc(base)}.svg\"{size} align=\"top\" "
             f"alt=\"{esc(alt)}\"></picture>")
 
 
@@ -371,8 +371,8 @@ def linked(ship: Ship, pic: str) -> str:
 
 
 def block_markup(star: Ship, leaves: list[Ship], prefix: str) -> str:
-    spread = linked(star, picture(f"{prefix}/{star.slug}-spread", aj.spread_alt(asdict(star)), "100%", True))
-    pages = "".join(linked(s, picture(f"{prefix}/{s.slug}", aj.leaf_alt(asdict(s)), str(aj.LEAF_W), False))
+    spread = linked(star, picture(f"{prefix}/{star.slug}-spread", aj.spread_alt(asdict(star)), "100%"))
+    pages = "".join(linked(s, picture(f"{prefix}/{s.slug}", aj.leaf_alt(asdict(s))))
                     for s in leaves)
     content = "<p>" + spread + ("<br>\n" + pages if pages else "") + "</p>"
     if START in content or END in content:
@@ -402,6 +402,7 @@ def render(star: Ship, leaves: list[Ship]) -> dict[str, str]:
     for ship, record in zip(leaves, records):
         files[f"{ship.slug}.svg"] = aj.leaf_svg(record, "dark", lines)
         files[f"{ship.slug}-light.svg"] = aj.leaf_svg(record, "light", lines)
+        files[f"{ship.slug}-phone.svg"] = aj.leaf_svg(record, "dark", lines, phone=True)
     return files
 
 
@@ -442,7 +443,7 @@ def self_test() -> None:
 
     other = Ship(date="2024-11-16", event="HackUTD 2024", tag="WIN", name="TalkTuahBank", award="Overall 1st Place",
                  order=1, slug="talktuahbank", repo="aurelisajuan/TalkTuahBank", payload="banking over a phone call")
-    ship.spread = {"rows": [["After", "a startup"]], "words": "", "photo": ""}
+    ship.spread = {"rows": [["After", "a startup"]], "words": ""}
     assert star_of([other, ship]) is ship
     files = render(ship, [other])
     for name, svg in files.items():
@@ -451,8 +452,8 @@ def self_test() -> None:
         assert "@keyframes" not in svg and "<animate" not in svg, name
     block = block_markup(ship, [other], "assets/journal")
     assert block.count("<picture>") == 2 and START not in block and "TRNASFERS" in block
-    assert '<source media="(max-width: 600px)" srcset="assets/journal/talktuahbank.svg">' in block, \
-        "a phone gets the dark page in both themes"
+    assert '<source media="(max-width: 600px)" srcset="assets/journal/talktuahbank-phone.svg">' in block, \
+        "a phone gets the page with its own ground in both themes"
     long_page = Ship(**dict(asdict(other), quote=dict(good, text="TRNASFERS WPORKSASDASDASDASDASAD" * 2)))
     assert refused(render, ship, [long_page]), "a quote too long for a page must not be drawn cut"
     odd = Ship(**dict(asdict(other), quote=dict(good, text="Yay frontend works ☃")))

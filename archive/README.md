@@ -21,6 +21,10 @@ fake operating system. Each folder is one older version, kept as it was.
 - [calling-card-v4/](calling-card-v4/): the plain row of swords under
   Shipped, which the record plate replaced later on 2026-10-24, and the
   script that drew it.
+- [calling-card-v5/](calling-card-v5/): the boxed look I took off on
+  2026-12-28, with the header from October, the journal's paper prints, the
+  smaller record plate and the seal at the bottom, plus the scripts that
+  drew them.
 
 Nothing in here runs, and no script writes to this folder. To see the
 operating-system version exactly as it was, browse the repo at

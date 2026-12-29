@@ -1,4 +1,4 @@
-"""Draw the page's static dress: the three section title cards and the seal.
+"""Draw the page's static dress: the section title cards, the last stop and the seal.
 
 These never change between runs, so CI does not call this. Re-run it by hand
 after touching ink.py, art_map.STOPS or the copy below, and commit the assets.
@@ -7,9 +7,10 @@ Run from the repo root: python scripts/generate_chrome.py
   assets/banners/<name>.svg, -light, -phone         846 x 80 (phone 360 x 64) section
                                                     title cards. The top 40 px are empty
                                                     on purpose: the section gap.
-  assets/seal/emblem.svg, emblem-light.svg          64 x 64, the footer seal
-  assets/seal/seal-riyue.svg, seal-riyue-light.svg  96 x 96, the same seal, bigger (not on
-                                                    the page; kept for anyone who links it)
+  assets/banners/contact.svg, -light, -phone        846 x 140 (phone 360 x 262): the last stop, the
+                                                    summit at night, signed with the seal
+  assets/seal/seal-riyue.svg, seal-riyue-light.svg  96 x 96, the seal by itself (not on the
+                                                    page; kept for anyone who links it)
 
 A title card is the map legend's row for that section, set as a heading: the
 place's name in the brush hand, the section's name, and on the right the
@@ -31,6 +32,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import art_map
+import art_scene
 import ink
 
 # (file, the map stop it is) in README order.
@@ -74,11 +76,11 @@ def banner_svg(sid: str, mode: str) -> str:
 def banner_phone_svg(sid: str) -> str:
     """Phones always get this dark file, light theme too, so it carries its own ground."""
     n, zh, _en, section = stop(sid)
-    body = [ink.rect(0, 12, PHONE_W, 52, "bg", 4),
-            ink.text(16, 48, zh, 22, "brush", "tx")]
-    x = 16 + ink.measure(zh, 22, "brush") + 10
+    body = [art_scene.ground(PHONE_W, 52, 12),
+            ink.text(20, 48, zh, 22, "brush", "tx")]
+    x = 20 + ink.measure(zh, 22, "brush") + 10
     body.append(ink.text(x, 47, section, 26, "display", "tx"))
-    body.append(ink.text(PHONE_W - 16, 46, f"STOP {n:02d}", 11, "medium", "au", anchor="end", tracking=0.16,
+    body.append(ink.text(PHONE_W - 20, 46, f"STOP {n:02d}", 11, "medium", "au", anchor="end", tracking=0.16,
                          extra=' opacity=".9"'))
     return ink.doc(PHONE_W, PHONE_H, "".join(body), label(sid), "dark")
 
@@ -86,8 +88,27 @@ def banner_phone_svg(sid: str) -> str:
 SEAL_LABEL = "日月, the sun and the moon: the seal of the Sun Moon Divine Sect"
 
 
-def emblem_svg(mode: str) -> str:
-    return ink.doc(64, 64, ink.logo(0, 0, 64, variant=mode), SEAL_LABEL, mode)
+def contact_label() -> str:
+    return (f"{label('summit')}. A pavilion under a full moon with lanterns going up, the last stop on my site, "
+            "stamped with the sun and moon seal")
+
+
+def contact_svg(mode: str, phone: bool = False) -> str:
+    """The page's last stop: its title card, beside the summit at night. The seal signs the picture."""
+    n, zh, en, section = stop("summit")
+    pic = "summit-phone" if phone else "summit-desk"
+    pw, ph = art_scene.size(pic)
+    w, h = (PHONE_W, ph + 62) if phone else (BANNER_W, ph)
+    x, base = (20, ph + 24) if phone else (0, 104)
+    zh_size, size, seal = (22, 26, 26) if phone else (30, 30, 30)
+    tag = f"{en.upper()}  ·  STOP {n:02d} OF {len(art_map.STOPS)}"
+    body = [art_scene.ground(w, h)] if phone else []
+    body += [art_scene.picture(pic, w - pw, 0),
+             ink.text(x, base + 1, zh, zh_size, "brush", "tx"),
+             ink.text(x + ink.measure(zh, zh_size, "brush") + 14, base, section, size, "display", "tx"),
+             ink.text(x, base + 24, tag, 11 if phone else 12, "medium", "au", tracking=0.16, extra=' opacity=".9"'),
+             ink.logo(w - seal - (20 if phone else 22), base - 18 if phone else h - seal - 16, seal)]
+    return ink.doc(w, h, "".join(body), contact_label(), mode)
 
 
 def seal_svg(mode: str) -> str:
@@ -99,8 +120,9 @@ def render_all() -> dict[str, str]:
     for mode, suffix in ink.MODES:
         for name, sid in BANNERS:
             files[f"assets/banners/{name}{suffix}.svg"] = banner_svg(sid, mode)
-        files[f"assets/seal/emblem{suffix}.svg"] = emblem_svg(mode)
+        files[f"assets/banners/contact{suffix}.svg"] = contact_svg(mode)
         files[f"assets/seal/seal-riyue{suffix}.svg"] = seal_svg(mode)
+    files["assets/banners/contact-phone.svg"] = contact_svg("dark", phone=True)
     for name, sid in BANNERS:
         files[f"assets/banners/{name}-phone.svg"] = banner_phone_svg(sid)
     return files

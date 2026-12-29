@@ -4,8 +4,10 @@ Every SVG on the profile is drawn through this module, so the page reads as
 one sect, in the same dress as art3m1s.me. Stdlib only. Nothing here touches
 the network or README.md.
 
-Ground   gold on ink at night (dark), ink on aged paper by day (light). The
-         ground is the site's own ink (#0E0C14) and paper (#F4ECDC).
+Ground   none on the desktop: the words stand on GitHub's own page, as they
+         stand on the scene in art3m1s.me's readers. Phone files stand on
+         the colour of GitHub's dark page (PAGE_DARK); the fold's panels
+         carry the site's ink (#0E0C14) or paper (#F4ECDC).
 Type     glyph outlines, never <text>: scripts/ink_glyphs/<face>.json holds
          the outlines (cut by generate_glyphs.py), and every run of text is
          drawn as <use> of one <path> per glyph, so every OS shows the same
@@ -34,7 +36,7 @@ Stills   nothing on the profile moves, with one exception: doc() refuses
 Ornament the site's own path data (app/sect/sect.css, ornaments.tsx,
          lib/sect/logo.ts, map-emblems.tsx): cloud corners, brush strokes,
          the ink ring, the worn 神 seal, the carved logo seal, the map's
-         scroll (MAP_COLORS) and the journal's prints (PRINT_COLORS).
+         scroll (MAP_COLORS).
 """
 
 from __future__ import annotations
@@ -76,6 +78,10 @@ TOKENS = {
 }
 MODES = (("dark", ""), ("light", "-light"))
 
+# GitHub's own dark page. Phone drawings outside the fold stand on it, so on a
+# dark phone they have no edges; on a light phone they are dark blocks.
+PAGE_DARK = "#0D1117"
+
 # class -> token. Fills are the bare name; strokes end in -s.
 FILLS = {"bg": "ground", "rs": "raised", "tk": "track", "lnf": "line", "tx": "text", "mu": "muted",
          "au": "gold", "em": "ember", "jd": "jade", "sl": "seal", "dg": "danger", "ct": "cut"}
@@ -93,12 +99,6 @@ MAP_COLORS = {
     "halo": "#0e0a12", "emblem_here": "#1a1306", "route_ink": "#1e140c", "leader_ink": "#2e2b1e",
     "mask": "#ffffff",
 }
-
-# The journal's prints (art_journal.py): the forge's objects printed on paper and
-# mounted like the map's scroll. A print is paper, so it is the same by day and
-# night: its printed border and glosses use the print's own ink, and the photo
-# tipped into it sits on its own white card.
-PRINT_COLORS = {"ink": "#2a211c", "grey": "#6d5d4c", "card": "#f6f1e6", "shadow": "#000000"}
 
 REDUCED_MOTION = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
 GLOW = ('<filter id="inkglow" x="-40%" y="-40%" width="180%" height="180%">'
@@ -314,14 +314,16 @@ def glyph_defs(markup: str) -> str:
 
 
 def doc(w: float, h: float, body: str, label: str, mode: str = "dark", defs: str = "",
-        extra_css: str = "", motion: str = "") -> str:
+        extra_css: str = "", motion: str = "", grow: float = 1) -> str:
     """A complete SVG. `label` is the accessible description (aria-label and
     <title>): the same facts a sighted visitor gets. Stills only: a document
     that tries to animate raises ValueError, unless motion="once" (the map's
     ink ring, the one moving thing on the page): then it may hold exactly one
-    CSS animation that plays one time and stops (see check_once)."""
+    CSS animation that plays one time and stops (see check_once). `grow` is for
+    a picture the README gives no width: it says it is that much bigger than it
+    is drawn, so GitHub's max-width fits it to the column at any phone's width."""
     glow = GLOW if "glow" in body and mode == "dark" else ""
-    out = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{fmt(w)}" height="{fmt(h)}" '
+    out = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{fmt(w * grow)}" height="{fmt(h * grow)}" '
            f'viewBox="0 0 {fmt(w)} {fmt(h)}" role="img" aria-label="{attr(label)}">'
            f"<title>{escape(label)}</title>{css(mode, extra_css)}"
            f"<defs>{glyph_defs(body + defs)}{glow}{defs}</defs>{body}</svg>\n")
@@ -396,11 +398,6 @@ CLOUD = ("M35 1.6H17.2C15.6 1.6 14.6 2.6 14.6 3.9C14.6 5.4 15.9 6.3 17.2 6.1C18.
 CLOUD_SM = ("M19 1.4H8.6C7 1.4 6 2.4 6 3.6C6 4.8 7 5.5 7.9 5.3C8.6 5.1 8.9 4.4 8.6 3.8"
             "M1.4 19V8.6C1.4 7 2.4 6 3.6 6C4.8 6 5.5 7 5.3 7.9C5.1 8.6 4.4 8.9 3.8 8.6"
             "M6 3.6C3.8 3.4 2.2 5 2.6 6.8")
-BRUSH = ("M3 6.4C2.2 4.2 4.4 2.6 7.4 2.5C10 2.4 13 3 17 3.1C33 3.4 52 3.2 72 3.6C90 3.9 104 4.6 118.5 5.9"
-         "C113 6.4 104 6.7 92 7.3C74 8.1 52 8.6 33 8.9C22 9.1 13 9.6 8.6 9.6C5.4 9.6 3.6 8.4 3 6.4Z"
-         "M46 5.2C62 4.9 80 5.1 101 5.7L101 6.05C80 5.7 62 5.6 46 5.75Z"
-         "M58 7.3C72 7 84 6.8 96 6.6L96 6.85C84 7.1 72 7.4 58 7.65Z"
-         "M30 4.6C40 4.4 49 4.4 56 4.5L56 4.75C49 4.7 40 4.8 30 4.95Z")
 BRUSH_RULE = ("M0 4.4C30 3.2 80 2.5 140 2.4C200 2.3 270 2.6 330 3.1C360 3.4 385 3.9 400 4.6"
               "C384 5.2 360 5.5 330 5.7C270 6 200 6.1 140 5.9C80 5.7 30 5.3 0 4.4Z"
               "M60 3.9C100 3.5 150 3.4 190 3.5L190 3.85C150 3.8 100 3.9 60 4.25Z"
@@ -437,12 +434,6 @@ def corner(x: float, y: float, size: float = 16, flip_x: bool = False, flip_y: b
     return (f'<path d="{CLOUD if large else CLOUD_SM}" transform="translate({fmt(x)} {fmt(y)}) '
             f'scale({fmt_k(-s if flip_x else s)} {fmt_k(-s if flip_y else s)})" class="{cls}" '
             f'stroke-width="{fmt(width / s)}" stroke-linecap="round" stroke-linejoin="round"{extra}/>')
-
-
-def brush(x: float, y: float, w: float, h: float, cls: str = "au", extra: str = "") -> str:
-    """The short brush stroke under a title: pressed on the left, flicked off right."""
-    return (f'<path d="{BRUSH}" fill-rule="evenodd" class="{cls}" '
-            f'transform="translate({fmt(x)} {fmt(y)}) scale({fmt_k(w / 120)} {fmt_k(h / 12)})"{extra}/>')
 
 
 def brush_rule(x: float, y: float, w: float, h: float = 6, cls: str = "au", extra: str = "") -> str:
@@ -706,16 +697,6 @@ def plate(x: float, y: float, w: float, h: float, corner: float = 16, large: boo
         inset = 4
         out.append(corners(x + inset, y + inset, w - 2 * inset, h - 2 * inset, corner, corner_cls, large))
     return "".join(out)
-
-
-def paper_grain(w: float, h: float, uid: str = "grain", opacity: float = 0.07) -> tuple[str, str]:
-    """Light mode only: a faint fibre grain over the paper. (defs, overlay)."""
-    defs = (f'<filter id="{uid}" x="0" y="0" width="100%" height="100%">'
-            '<feTurbulence type="fractalNoise" baseFrequency="0.9 0.35" numOctaves="2" seed="7"/>'
-            '<feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 1.1 -0.45"/></filter>')
-    overlay = (f'<rect width="{fmt(w)}" height="{fmt(h)}" filter="url(#{uid})" opacity="{fmt(opacity)}" '
-               'pointer-events="none"/>')
-    return defs, overlay
 
 
 def local_now() -> datetime:

@@ -1,0 +1,34 @@
+{
+  "about": "The profile's scene pictures (scripts/generate_scenes.py). Each is a cut of art3m1s.me's own 3D scene with its edges soaked away, so it stands on the page with no box. box: the cut in the capture's pixels. size: CSS px (the file is drawn at 2x). Each side is [where the picture starts, where it is whole], as a share of the width (left, right) or height (top, bottom), counted from that side.",
+  "captures": {
+    "gate.webp": "the site's opening still: PortfolioV5 client/public/sect/stage/poster/landscape.webp",
+    "forge.webp": "art3m1s.me/?frame=352&ui=0&tier=high, 2026-12-28, the ring turned to the flag",
+    "forge-bowl.webp": "the same view, the ring turned to the bowl",
+    "forge-slips.webp": "the same view, the ring turned to the bamboo slips",
+    "forge-wheel.webp": "the same view, the ring turned to the wheel",
+    "arena.webp": "art3m1s.me/#hackathons with its reader open (the view turns aside) and the interface hidden, 2026-12-28",
+    "summit.webp": "art3m1s.me/#footer with the interface hidden, 2026-12-28"
+  },
+  "artifacts": {
+    "dispatchai": ["令旗", "Command Flag"],
+    "talktuahbank": ["聚宝盆", "Treasure Bowl"],
+    "adapted": ["竹简", "Bamboo Slips"],
+    "slugloop": ["风火轮", "Wind Fire Wheel"]
+  },
+  "scenes": {
+    "gate-desk": {"from": "gate.webp", "box": [440, 322, 1440, 750], "size": [500, 214], "left": [0.08, 0.46], "right": [0.0, 0.18], "top": [0.0, 0.2], "bottom": [0.25, 0.45], "seed": 11},
+    "gate-phone": {"from": "gate.webp", "box": [560, 250, 1290, 657], "size": [360, 200], "left": null, "right": null, "top": null, "bottom": [0.02, 0.5], "seed": 12},
+    "dispatchai-desk": {"from": "forge.webp", "box": [250, 0, 1050, 609], "size": [446, 340], "left": [0.04, 0.46], "right": [0.0, 0.2], "top": [0.0, 0.2], "bottom": [0.0, 0.2], "seed": 1},
+    "dispatchai-phone": {"from": "forge.webp", "box": [420, 60, 1035, 575], "size": [360, 302], "left": null, "right": null, "top": null, "bottom": [0.02, 0.32], "seed": 14},
+    "talktuahbank": {"from": "forge-bowl.webp", "box": [335, 244, 865, 551], "size": [276, 160], "left": [0.0, 0.2], "right": [0.0, 0.2], "top": [0.0, 0.28], "bottom": [0.0, 0.28], "seed": 15},
+    "adapted": {"from": "forge-slips.webp", "box": [650, 244, 1170, 545], "size": [276, 160], "left": [0.0, 0.2], "right": [0.0, 0.2], "top": [0.0, 0.28], "bottom": [0.0, 0.28], "seed": 16},
+    "slugloop": {"from": "forge-wheel.webp", "box": [100, 229, 740, 600], "size": [276, 160], "left": [0.0, 0.2], "right": [0.0, 0.2], "top": [0.0, 0.28], "bottom": [0.0, 0.28], "seed": 24},
+    "talktuahbank-phone": {"from": "forge-bowl.webp", "box": [290, 246, 910, 549], "size": [360, 176], "left": null, "right": null, "top": null, "bottom": [0.02, 0.34], "seed": 25},
+    "adapted-phone": {"from": "forge-slips.webp", "box": [605, 246, 1215, 544], "size": [360, 176], "left": null, "right": null, "top": null, "bottom": [0.02, 0.34], "seed": 26},
+    "slugloop-phone": {"from": "forge-wheel.webp", "box": [60, 230, 819, 601], "size": [360, 176], "left": null, "right": null, "top": null, "bottom": [0.02, 0.34], "seed": 27},
+    "arena-desk": {"from": "arena.webp", "box": [432, 40, 1500, 490], "size": [450, 190], "left": [0.02, 0.44], "right": [0.0, 0.2], "top": [0.0, 0.16], "bottom": [0.0, 0.2], "seed": 18},
+    "arena-phone": {"from": "arena.webp", "box": [780, 20, 1500, 460], "size": [360, 220], "left": null, "right": null, "top": null, "bottom": [0.02, 0.4], "seed": 19},
+    "summit-desk": {"from": "summit.webp", "box": [380, 40, 1500, 710], "size": [234, 140], "left": [0.0, 0.42], "right": [0.0, 0.13], "top": [0.0, 0.2], "bottom": [0.0, 0.2], "seed": 20},
+    "summit-phone": {"from": "summit.webp", "box": [420, 60, 1500, 660], "size": [360, 200], "left": null, "right": null, "top": null, "bottom": [0.02, 0.36], "seed": 21}
+  }
+}

@@ -27,8 +27,7 @@
       ],
       "rows_from": "PortfolioV5 portfolio-data: experience.ts (Dispatch AI; $50K in investment: the $25K Berkeley SkyDeck grand prize and $25K from AIC), projects.ts (stack; role: model fine-tuning + agent runtime)",
       "words": "Critical details such as location, time of emergency, and caller's emotions are collected from the live call.",
-      "words_from": "our Devpost write-up, 'What it does', as copied into the repo README in Bill's commit 45d28b5 (2025-03-06)",
-      "photo": "dispatchai"
+      "words_from": "our Devpost write-up, 'What it does', as copied into the repo README in Bill's commit 45d28b5 (2025-03-06)"
     }
   },
   "TalkTuahBank": {
