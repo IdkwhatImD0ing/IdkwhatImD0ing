@@ -57,14 +57,14 @@
 <p><picture><source media="(max-width: 600px)" srcset="assets/banners/now-phone.svg"><source media="(prefers-color-scheme: light)" srcset="assets/banners/now-light.svg"><img src="assets/banners/now.svg" width="100%" align="top" alt="Stop 10 of 11 on the map, 洞府 (Cave Abode): Now"></picture></p>
 
 <!-- NOW:START -->
-<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Dec 24 · Fixed a broken image link in the portfolio.<br>
-<b><a href="https://github.com/IdkwhatImD0ing/wardrobe">wardrobe</a></b> · Dec 21 · Updated the wardrobe catalog with new clothing items.<br>
-<b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · Improved the dashboard layout for better usability.</p>
+<p><b><a href="https://github.com/IdkwhatImD0ing/PortfolioV5">PortfolioV5</a></b> · Dec 29 · Updated the map with new visuals for better clarity.<br>
+<b><a href="https://github.com/IdkwhatImD0ing/wardrobe">wardrobe</a></b> · Dec 21 · Organized clothing items for easier outfit selection.<br>
+<b><a href="https://github.com/IdkwhatImD0ing/FireTrace">FireTrace</a></b> · Nov 16 · Pushed new commits.</p>
 <!-- NOW:END -->
 
 <p><sub>An LLM writes these from my public commits, twice a week. <a href=".github/workflows/profile-summary.yaml">How it works</a></sub></p>
 <!-- BUILD_PLATE:START -->
-<!-- steward run 75, from 616312c -->
+<!-- steward run 76, from 5c4626b -->
 <!-- BUILD_PLATE:END -->
 
 <p>&nbsp;</p>
